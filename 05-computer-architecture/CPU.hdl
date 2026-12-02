@@ -1,0 +1,67 @@
+CHIP CPU {
+
+    IN  inM[16],         // M value input  (M = contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // Signals whether to re-start the current
+                         // program (reset==1) or continue executing
+                         // the current program (reset==0).
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M? 
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // address of next instruction
+
+    PARTS:
+    // Instruction decoding:
+    // instruction[15] == 0 -> A-instruction (@value)
+    // instruction[15] == 1 -> C-instruction: 1 1 1 a c1 c2 c3 c4 c5 c6 d1 d2 d3 j1 j2 j3
+    Not(in=instruction[15], out=isAInst);
+    Not(in=isAInst, out=isCInst);
+
+    // A-register input: instruction if A-instruction, else ALU output
+    Mux16(a=aluOut, b=instruction, sel=isAInst, out=aRegIn);
+
+    // Load A-register if A-instruction OR (C-instruction AND d1 == instruction[5])
+    And(a=isCInst, b=instruction[5], out=destA);
+    Or(a=isAInst, b=destA, out=loadA);
+    ARegister(in=aRegIn, load=loadA, out=aRegOut, out[0..14]=addressM);
+
+    // ALU Y-input: A-register if a==0 (instruction[12]==0), else inM if a==1
+    Mux16(a=aRegOut, b=inM, sel=instruction[12], out=aluY);
+
+    // Load D-register if C-instruction AND d2 == instruction[4]
+    And(a=isCInst, b=instruction[4], out=loadD);
+    DRegister(in=aluOut, load=loadD, out=dRegOut);
+
+    // ALU computation (control bits c1..c6 = instruction[11..6])
+    ALU(x=dRegOut, y=aluY,
+        zx=instruction[11],
+        nx=instruction[10],
+        zy=instruction[9],
+        ny=instruction[8],
+        f=instruction[7],
+        no=instruction[6],
+        out=aluOut, out=outM,
+        zr=zr, ng=ng);
+
+    // Write to Memory M if C-instruction AND d3 == instruction[3]
+    And(a=isCInst, b=instruction[3], out=writeM);
+
+    // Jump logic:
+    // j1 = instruction[2] (< 0, ng)
+    // j2 = instruction[1] (== 0, zr)
+    // j3 = instruction[0] (> 0, !zr && !ng)
+    Or(a=zr, b=ng, out=zrOrNg);
+    Not(in=zrOrNg, out=pos);
+
+    And(a=instruction[2], b=ng, out=jlt);
+    And(a=instruction[1], b=zr, out=jeq);
+    And(a=instruction[0], b=pos, out=jgt);
+
+    Or(a=jlt, b=jeq, out=jle);
+    Or(a=jle, b=jgt, out=jumpCond);
+    And(a=isCInst, b=jumpCond, out=pcLoad);
+
+    // Program Counter: reset > jump (load) > increment
+    PC(in=aRegOut, load=pcLoad, inc=true, reset=reset, out[0..14]=pc);
+}
