@@ -1,0 +1,40 @@
+CHIP ALU {
+    IN  
+        x[16], y[16],  // 16-bit inputs        
+        zx, // zero the x input?
+        nx, // negate the x input?
+        zy, // zero the y input?
+        ny, // negate the y input?
+        f,  // compute (out = x + y) or (out = x & y)?
+        no; // negate the out output?
+    OUT 
+        out[16], // 16-bit output
+        zr,      // if (out == 0) equals 1, else 0
+        ng;      // if (out < 0)  equals 1, else 0
+
+    PARTS:
+    // Zero and/or negate x
+    Mux16(a=x, b=false, sel=zx, out=xZeroed);
+    Not16(in=xZeroed, out=notX);
+    Mux16(a=xZeroed, b=notX, sel=nx, out=xProcessed);
+
+    // Zero and/or negate y
+    Mux16(a=y, b=false, sel=zy, out=yZeroed);
+    Not16(in=yZeroed, out=notY);
+    Mux16(a=yZeroed, b=notY, sel=ny, out=yProcessed);
+
+    // Compute x + y or x & y
+    Add16(a=xProcessed, b=yProcessed, out=xPlusY);
+    And16(a=xProcessed, b=yProcessed, out=xAndY);
+    Mux16(a=xAndY, b=xPlusY, sel=f, out=fOut);
+
+    // Negate output if no == 1; split out to check ng (MSB) and zr (all 16 bits == 0)
+    Not16(in=fOut, out=notFOut);
+    Mux16(a=fOut, b=notFOut, sel=no, out=out, out[15]=ng, out[0..7]=lowByte, out[8..15]=highByte);
+
+    // zr = 1 iff all 16 bits of out are 0
+    Or8Way(in=lowByte, out=orLow);
+    Or8Way(in=highByte, out=orHigh);
+    Or(a=orLow, b=orHigh, out=anyOne);
+    Not(in=anyOne, out=zr);
+}
