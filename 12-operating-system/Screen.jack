@@ -1,0 +1,86 @@
+class Screen {
+    static Array screen;
+    static Array twoToThe;
+    static boolean color;
+
+    function void init() {
+        var int i, val;
+        let screen = 16384;
+        let color = true;
+        let twoToThe = Array.new(16);
+        let val = 1;
+        let i = 0;
+        while (i < 16) {
+            let twoToThe[i] = val;
+            let val = val + val;
+            let i = i + 1;
+        }
+        return;
+    }
+
+    function void clearScreen() {
+        var int i;
+        let i = 0;
+        while (i < 8192) { let screen[i] = 0; let i = i + 1; }
+        return;
+    }
+
+    function void setColor(boolean b) { let color = b; return; }
+
+    function void drawPixel(int x, int y) {
+        var int address, mask;
+        if ((x < 0) | (x > 511) | (y < 0) | (y > 255)) { do Sys.error(7); }
+        let address = (y * 32) + (x / 16);
+        let mask = twoToThe[x & 15];
+        if (color) { let screen[address] = screen[address] | mask; }
+        else { let screen[address] = screen[address] & (~mask); }
+        return;
+    }
+
+    function void drawLine(int x1, int y1, int x2, int y2) {
+        var int dx, dy, a, b, diff, stepY, tmp;
+        if (x1 > x2) {
+            let tmp = x1; let x1 = x2; let x2 = tmp;
+            let tmp = y1; let y1 = y2; let y2 = tmp;
+        }
+        let dx = x2 - x1;
+        let dy = y2 - y1;
+        if (dy = 0) {
+            while (~(x1 > x2)) { do Screen.drawPixel(x1, y1); let x1 = x1 + 1; }
+            return;
+        }
+        if (dx = 0) {
+            if (y1 > y2) { let tmp = y1; let y1 = y2; let y2 = tmp; }
+            while (~(y1 > y2)) { do Screen.drawPixel(x1, y1); let y1 = y1 + 1; }
+            return;
+        }
+        let stepY = 1;
+        if (dy < 0) { let stepY = -1; let dy = -dy; }
+        let a = 0; let b = 0; let diff = 0;
+        while ((~(a > dx)) & (~(b > dy))) {
+            do Screen.drawPixel(x1 + a, y1 + (b * stepY));
+            if (diff < 0) { let a = a + 1; let diff = diff + dy; }
+            else { let b = b + 1; let diff = diff - dx; }
+        }
+        return;
+    }
+
+    function void drawRectangle(int x1, int y1, int x2, int y2) {
+        var int y;
+        let y = y1;
+        while (~(y > y2)) { do Screen.drawLine(x1, y, x2, y); let y = y + 1; }
+        return;
+    }
+
+    function void drawCircle(int x, int y, int r) {
+        var int dy, dx;
+        if (r > 181) { do Sys.error(13); }
+        let dy = -r;
+        while (~(dy > r)) {
+            let dx = Math.sqrt((r * r) - (dy * dy));
+            do Screen.drawLine(x - dx, y + dy, x + dx, y + dy);
+            let dy = dy + 1;
+        }
+        return;
+    }
+}

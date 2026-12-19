@@ -1,0 +1,387 @@
+function Screen.init 2
+push constant 16384
+pop static 0
+push constant 0
+not
+pop static 2
+push constant 16
+call Array.new 1
+pop static 1
+push constant 1
+pop local 1
+push constant 0
+pop local 0
+label WHILE_EXP_0
+push local 0
+push constant 16
+lt
+not
+if-goto WHILE_END_1
+push static 1
+push local 0
+add
+push local 1
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 1
+push local 1
+add
+pop local 1
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP_0
+label WHILE_END_1
+push constant 0
+return
+function Screen.clearScreen 1
+push constant 0
+pop local 0
+label WHILE_EXP_2
+push local 0
+push constant 8192
+lt
+not
+if-goto WHILE_END_3
+push static 0
+push local 0
+add
+push constant 0
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP_2
+label WHILE_END_3
+push constant 0
+return
+function Screen.setColor 0
+push argument 0
+pop static 2
+push constant 0
+return
+function Screen.drawPixel 2
+push argument 0
+push constant 0
+lt
+push argument 0
+push constant 511
+gt
+or
+push argument 1
+push constant 0
+lt
+or
+push argument 1
+push constant 255
+gt
+or
+if-goto IF_TRUE_4
+goto IF_FALSE_5
+label IF_TRUE_4
+push constant 7
+call Sys.error 1
+pop temp 0
+label IF_FALSE_5
+push argument 1
+push constant 32
+call Math.multiply 2
+push argument 0
+push constant 16
+call Math.divide 2
+add
+pop local 0
+push static 1
+push argument 0
+push constant 15
+and
+add
+pop pointer 1
+push that 0
+pop local 1
+push static 2
+if-goto IF_TRUE_7
+goto IF_FALSE_8
+label IF_TRUE_7
+push static 0
+push local 0
+add
+push static 0
+push local 0
+add
+pop pointer 1
+push that 0
+push local 1
+or
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+goto IF_END_9
+label IF_FALSE_8
+push static 0
+push local 0
+add
+push static 0
+push local 0
+add
+pop pointer 1
+push that 0
+push local 1
+not
+and
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+label IF_END_9
+push constant 0
+return
+function Screen.drawLine 7
+push argument 0
+push argument 2
+gt
+if-goto IF_TRUE_10
+goto IF_FALSE_11
+label IF_TRUE_10
+push argument 0
+pop local 6
+push argument 2
+pop argument 0
+push local 6
+pop argument 2
+push argument 1
+pop local 6
+push argument 3
+pop argument 1
+push local 6
+pop argument 3
+label IF_FALSE_11
+push argument 2
+push argument 0
+sub
+pop local 0
+push argument 3
+push argument 1
+sub
+pop local 1
+push local 1
+push constant 0
+eq
+if-goto IF_TRUE_13
+goto IF_FALSE_14
+label IF_TRUE_13
+label WHILE_EXP_16
+push argument 0
+push argument 2
+gt
+not
+not
+if-goto WHILE_END_17
+push argument 0
+push argument 1
+call Screen.drawPixel 2
+pop temp 0
+push argument 0
+push constant 1
+add
+pop argument 0
+goto WHILE_EXP_16
+label WHILE_END_17
+push constant 0
+return
+label IF_FALSE_14
+push local 0
+push constant 0
+eq
+if-goto IF_TRUE_18
+goto IF_FALSE_19
+label IF_TRUE_18
+push argument 1
+push argument 3
+gt
+if-goto IF_TRUE_21
+goto IF_FALSE_22
+label IF_TRUE_21
+push argument 1
+pop local 6
+push argument 3
+pop argument 1
+push local 6
+pop argument 3
+label IF_FALSE_22
+label WHILE_EXP_24
+push argument 1
+push argument 3
+gt
+not
+not
+if-goto WHILE_END_25
+push argument 0
+push argument 1
+call Screen.drawPixel 2
+pop temp 0
+push argument 1
+push constant 1
+add
+pop argument 1
+goto WHILE_EXP_24
+label WHILE_END_25
+push constant 0
+return
+label IF_FALSE_19
+push constant 1
+pop local 5
+push local 1
+push constant 0
+lt
+if-goto IF_TRUE_26
+goto IF_FALSE_27
+label IF_TRUE_26
+push constant 1
+neg
+pop local 5
+push local 1
+neg
+pop local 1
+label IF_FALSE_27
+push constant 0
+pop local 2
+push constant 0
+pop local 3
+push constant 0
+pop local 4
+label WHILE_EXP_29
+push local 2
+push local 0
+gt
+not
+push local 3
+push local 1
+gt
+not
+and
+not
+if-goto WHILE_END_30
+push argument 0
+push local 2
+add
+push argument 1
+push local 3
+push local 5
+call Math.multiply 2
+add
+call Screen.drawPixel 2
+pop temp 0
+push local 4
+push constant 0
+lt
+if-goto IF_TRUE_31
+goto IF_FALSE_32
+label IF_TRUE_31
+push local 2
+push constant 1
+add
+pop local 2
+push local 4
+push local 1
+add
+pop local 4
+goto IF_END_33
+label IF_FALSE_32
+push local 3
+push constant 1
+add
+pop local 3
+push local 4
+push local 0
+sub
+pop local 4
+label IF_END_33
+goto WHILE_EXP_29
+label WHILE_END_30
+push constant 0
+return
+function Screen.drawRectangle 1
+push argument 1
+pop local 0
+label WHILE_EXP_34
+push local 0
+push argument 3
+gt
+not
+not
+if-goto WHILE_END_35
+push argument 0
+push local 0
+push argument 2
+push local 0
+call Screen.drawLine 4
+pop temp 0
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP_34
+label WHILE_END_35
+push constant 0
+return
+function Screen.drawCircle 2
+push argument 2
+push constant 181
+gt
+if-goto IF_TRUE_36
+goto IF_FALSE_37
+label IF_TRUE_36
+push constant 13
+call Sys.error 1
+pop temp 0
+label IF_FALSE_37
+push argument 2
+neg
+pop local 0
+label WHILE_EXP_39
+push local 0
+push argument 2
+gt
+not
+not
+if-goto WHILE_END_40
+push argument 2
+push argument 2
+call Math.multiply 2
+push local 0
+push local 0
+call Math.multiply 2
+sub
+call Math.sqrt 1
+pop local 1
+push argument 0
+push local 1
+sub
+push argument 1
+push local 0
+add
+push argument 0
+push local 1
+add
+push argument 1
+push local 0
+add
+call Screen.drawLine 4
+pop temp 0
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP_39
+label WHILE_END_40
+push constant 0
+return

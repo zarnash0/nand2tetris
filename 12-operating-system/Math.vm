@@ -1,0 +1,274 @@
+function Math.init 2
+push constant 16
+call Array.new 1
+pop static 0
+push constant 1
+pop local 1
+push constant 0
+pop local 0
+label WHILE_EXP_0
+push local 0
+push constant 16
+lt
+not
+if-goto WHILE_END_1
+push static 0
+push local 0
+add
+push local 1
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 1
+push local 1
+add
+pop local 1
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP_0
+label WHILE_END_1
+push constant 0
+return
+function Math.bit 0
+push argument 0
+push static 0
+push argument 1
+add
+pop pointer 1
+push that 0
+and
+push constant 0
+eq
+not
+return
+function Math.abs 0
+push argument 0
+push constant 0
+lt
+if-goto IF_TRUE_2
+goto IF_FALSE_3
+label IF_TRUE_2
+push argument 0
+neg
+return
+label IF_FALSE_3
+push argument 0
+return
+function Math.multiply 3
+push constant 0
+pop local 0
+push argument 0
+pop local 1
+push constant 0
+pop local 2
+label WHILE_EXP_5
+push local 2
+push constant 16
+lt
+not
+if-goto WHILE_END_6
+push argument 1
+push local 2
+call Math.bit 2
+if-goto IF_TRUE_7
+goto IF_FALSE_8
+label IF_TRUE_7
+push local 0
+push local 1
+add
+pop local 0
+label IF_FALSE_8
+push local 1
+push local 1
+add
+pop local 1
+push local 2
+push constant 1
+add
+pop local 2
+goto WHILE_EXP_5
+label WHILE_END_6
+push local 0
+return
+function Math.divide 4
+push argument 1
+push constant 0
+eq
+if-goto IF_TRUE_10
+goto IF_FALSE_11
+label IF_TRUE_10
+push constant 3
+call Sys.error 1
+pop temp 0
+label IF_FALSE_11
+push argument 0
+push constant 0
+lt
+push argument 1
+push constant 0
+gt
+and
+push argument 0
+push constant 0
+gt
+push argument 1
+push constant 0
+lt
+and
+or
+pop local 3
+push argument 0
+call Math.abs 1
+pop local 0
+push argument 1
+call Math.abs 1
+pop local 1
+push local 1
+push local 0
+gt
+if-goto IF_TRUE_13
+goto IF_FALSE_14
+label IF_TRUE_13
+push constant 0
+return
+label IF_FALSE_14
+push local 0
+push local 1
+call Math.divUnsigned 2
+pop local 2
+push local 3
+if-goto IF_TRUE_16
+goto IF_FALSE_17
+label IF_TRUE_16
+push local 2
+neg
+return
+label IF_FALSE_17
+push local 2
+return
+function Math.divUnsigned 1
+push argument 1
+push argument 0
+gt
+push argument 1
+push constant 0
+lt
+or
+if-goto IF_TRUE_19
+goto IF_FALSE_20
+label IF_TRUE_19
+push constant 0
+return
+label IF_FALSE_20
+push argument 0
+push argument 1
+push argument 1
+add
+call Math.divUnsigned 2
+pop local 0
+push argument 0
+push constant 2
+push local 0
+call Math.multiply 2
+push argument 1
+call Math.multiply 2
+sub
+push argument 1
+lt
+if-goto IF_TRUE_22
+goto IF_FALSE_23
+label IF_TRUE_22
+push local 0
+push local 0
+add
+return
+label IF_FALSE_23
+push local 0
+push local 0
+add
+push constant 1
+add
+return
+function Math.sqrt 4
+push argument 0
+push constant 0
+lt
+if-goto IF_TRUE_25
+goto IF_FALSE_26
+label IF_TRUE_25
+push constant 4
+call Sys.error 1
+pop temp 0
+label IF_FALSE_26
+push constant 0
+pop local 0
+push constant 7
+pop local 1
+label WHILE_EXP_28
+push local 1
+push constant 0
+lt
+not
+not
+if-goto WHILE_END_29
+push local 0
+push static 0
+push local 1
+add
+pop pointer 1
+push that 0
+add
+pop local 2
+push local 2
+push local 2
+call Math.multiply 2
+pop local 3
+push local 3
+push argument 0
+gt
+not
+push local 3
+push constant 0
+gt
+and
+if-goto IF_TRUE_30
+goto IF_FALSE_31
+label IF_TRUE_30
+push local 2
+pop local 0
+label IF_FALSE_31
+push local 1
+push constant 1
+sub
+pop local 1
+goto WHILE_EXP_28
+label WHILE_END_29
+push local 0
+return
+function Math.max 0
+push argument 0
+push argument 1
+gt
+if-goto IF_TRUE_33
+goto IF_FALSE_34
+label IF_TRUE_33
+push argument 0
+return
+label IF_FALSE_34
+push argument 1
+return
+function Math.min 0
+push argument 0
+push argument 1
+lt
+if-goto IF_TRUE_36
+goto IF_FALSE_37
+label IF_TRUE_36
+push argument 0
+return
+label IF_FALSE_37
+push argument 1
+return

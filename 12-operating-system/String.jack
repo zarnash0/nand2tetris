@@ -1,0 +1,84 @@
+class String {
+    field Array str;
+    field int length;
+    field int maxLen;
+
+    constructor String new(int maxLength) {
+        if (maxLength < 0) { do Sys.error(14); }
+        if (maxLength = 0) { let str = 0; }
+        else { let str = Array.new(maxLength); }
+        let length = 0;
+        let maxLen = maxLength;
+        return this;
+    }
+
+    method void dispose() {
+        if (~(str = 0)) { do str.dispose(); }
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method int length() { return length; }
+
+    method char charAt(int j) {
+        if ((j < 0) | (~(j < length))) { do Sys.error(15); }
+        return str[j];
+    }
+
+    method void setCharAt(int j, char c) {
+        if ((j < 0) | (~(j < length))) { do Sys.error(16); }
+        let str[j] = c;
+        return;
+    }
+
+    method String appendChar(char c) {
+        if (length = maxLen) { do Sys.error(17); }
+        let str[length] = c;
+        let length = length + 1;
+        return this;
+    }
+
+    method void eraseLastChar() {
+        if (length = 0) { do Sys.error(18); }
+        let length = length - 1;
+        return;
+    }
+
+    method int intValue() {
+        var int val, i, d;
+        var boolean neg;
+        let val = 0;
+        let i = 0;
+        let neg = false;
+        if ((length > 0) & (str[0] = 45)) { let neg = true; let i = 1; }
+        while (i < length) {
+            let d = str[i] - 48;
+            if ((d < 0) | (d > 9)) { let i = length; }
+            else { let val = (val * 10) + d; let i = i + 1; }
+        }
+        if (neg) { return -val; }
+        return val;
+    }
+
+    method void setInt(int val) {
+        let length = 0;
+        if (val < 0) { do appendChar(45); let val = -val; }
+        do setIntHelper(val);
+        return;
+    }
+
+    method void setIntHelper(int val) {
+        var int lastDigit;
+        if (val < 10) { do appendChar(val + 48); }
+        else {
+            do setIntHelper(val / 10);
+            let lastDigit = val - ((val / 10) * 10);
+            do appendChar(lastDigit + 48);
+        }
+        return;
+    }
+
+    function char newLine() { return 128; }
+    function char backSpace() { return 129; }
+    function char doubleQuote() { return 34; }
+}

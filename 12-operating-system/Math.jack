@@ -1,0 +1,83 @@
+class Math {
+    static Array twoToThe;
+
+    function void init() {
+        var int i, val;
+        let twoToThe = Array.new(16);
+        let val = 1;
+        let i = 0;
+        while (i < 16) {
+            let twoToThe[i] = val;
+            let val = val + val;
+            let i = i + 1;
+        }
+        return;
+    }
+
+    function boolean bit(int x, int i) {
+        return ~((x & twoToThe[i]) = 0);
+    }
+
+    function int abs(int x) {
+        if (x < 0) { return -x; }
+        return x;
+    }
+
+    function int multiply(int x, int y) {
+        var int sum, shiftedX, i;
+        let sum = 0;
+        let shiftedX = x;
+        let i = 0;
+        while (i < 16) {
+            if (Math.bit(y, i)) { let sum = sum + shiftedX; }
+            let shiftedX = shiftedX + shiftedX;
+            let i = i + 1;
+        }
+        return sum;
+    }
+
+    function int divide(int x, int y) {
+        var int absX, absY, q;
+        var boolean neg;
+        if (y = 0) { do Sys.error(3); }
+        let neg = ((x < 0) & (y > 0)) | ((x > 0) & (y < 0));
+        let absX = Math.abs(x);
+        let absY = Math.abs(y);
+        if (absY > absX) { return 0; }
+        let q = Math.divUnsigned(absX, absY);
+        if (neg) { return -q; }
+        return q;
+    }
+
+    function int divUnsigned(int x, int y) {
+        var int q;
+        if ((y > x) | (y < 0)) { return 0; }
+        let q = Math.divUnsigned(x, y + y);
+        if ((x - (2 * q * y)) < y) { return q + q; }
+        return q + q + 1;
+    }
+
+    function int sqrt(int x) {
+        var int y, j, temp, tempSq;
+        if (x < 0) { do Sys.error(4); }
+        let y = 0;
+        let j = 7;
+        while (~(j < 0)) {
+            let temp = y + twoToThe[j];
+            let tempSq = temp * temp;
+            if ((~(tempSq > x)) & (tempSq > 0)) { let y = temp; }
+            let j = j - 1;
+        }
+        return y;
+    }
+
+    function int max(int a, int b) {
+        if (a > b) { return a; }
+        return b;
+    }
+
+    function int min(int a, int b) {
+        if (a < b) { return a; }
+        return b;
+    }
+}
