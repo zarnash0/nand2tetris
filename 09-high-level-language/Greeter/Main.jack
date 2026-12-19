@@ -1,0 +1,13 @@
+/** Simple Jack program demonstrating Keyboard input and Output. */
+class Main {
+    function void main() {
+        var String name;
+        let name = Keyboard.readLine("Enter your name: ");
+        do Output.printString("Welcome to Jack, ");
+        do Output.printString(name);
+        do Output.printString("!");
+        do Output.println();
+        do name.dispose();
+        return;
+    }
+}
